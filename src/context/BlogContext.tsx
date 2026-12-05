@@ -166,9 +166,9 @@ const defaultData: BlogData = {
       introTitle: 'Design with Intention',
       introText: 'Every design decision matters. Here, I share the professional insights that guide my work—principles that can help you see your space with fresh eyes.',
       cards: [
-        { title: 'Space Planning', description: 'Understanding flow, proportion, and how to make every square meter work for you.', image: '/images/gallery1.jpg' },
-        { title: 'Lighting Design', description: 'The secret to creating atmosphere and transforming the feel of any room.', image: '/images/gallery2.jpg' },
-        { title: 'Material Selection', description: 'Choosing materials that look beautiful and perform well over time.', image: '/images/gallery3.jpg' }
+        { title: 'Space Planning', description: 'Understanding flow, proportion, and how to make every square meter work for you.', image: '/images/FullDesign1.webp' },
+        { title: 'Lighting Design', description: 'The secret to creating atmosphere and transforming the feel of any room.', image: '/images/Design Styles/art deco/art-deco_07-final.webp' },
+        { title: 'Material Selection', description: 'Choosing materials that look beautiful and perform well over time.', image: '/images/Design Styles/rustic/industrial_05-details.webp' }
       ],
       philosophyTitle: 'Beyond Trends',
       philosophyText: 'True design wisdom goes beyond what\'s trending. It\'s about understanding timeless principles that create spaces where you feel truly at home.'
@@ -178,7 +178,7 @@ const defaultData: BlogData = {
       introText: 'Whether you\'re planning a complete renovation or refreshing a single room, these guides will help you navigate the process with confidence.',
       cards: [
         { title: 'Kitchen Planning', description: 'Everything you need to know about designing the heart of your home.', image: '/images/Kitchens1.webp' },
-        { title: 'Bathroom Design', description: 'Creating a functional and beautiful bathroom space.', image: '/images/gallery5.jpg' },
+        { title: 'Bathroom Design', description: 'Creating a functional and beautiful bathroom space.', image: '/images/Bathrooms2.webp' },
         { title: 'Living Spaces', description: 'Maximizing comfort and style in your main living areas.', image: '/images/salon.webp' }
       ],
       philosophyTitle: 'Step by Step',
@@ -197,18 +197,18 @@ const defaultData: BlogData = {
     }
   },
   articles: [
-    { id: '1', title: 'Finding Beauty in Organic Forms', excerpt: 'How nature shapes modern interior design...', content: '', image: '/images/gallery1.jpg', category: 'inspiration' },
-    { id: '2', title: 'The Art of Bauhaus Revival', excerpt: 'Clean lines meet contemporary living...', content: '', image: '/images/gallery2.jpg', category: 'inspiration' },
-    { id: '3', title: 'Japanese Minimalism at Home', excerpt: 'Embracing simplicity and restraint...', content: '', image: '/images/gallery3.jpg', category: 'inspiration' },
-    { id: '4', title: 'Color Psychology in Design', excerpt: 'Understanding how colors affect mood...', content: '', image: '/images/gallery4.jpg', category: 'tips' },
-    { id: '5', title: 'Lighting That Transforms', excerpt: 'The secret to perfect ambiance...', content: '', image: '/images/gallery5.jpg', category: 'tips' },
-    { id: '6', title: 'Texture and Material Balance', excerpt: 'Creating visual interest through touch...', content: '', image: '/images/gallery6.jpg', category: 'tips' },
-    { id: '7', title: 'Kitchen Renovation Guide', excerpt: 'Everything you need to know before starting...', content: '', image: '/images/gallery7.jpg', category: 'guides' },
-    { id: '8', title: 'Bathroom Design Essentials', excerpt: 'From planning to final touches...', content: '', image: '/images/gallery8.jpg', category: 'guides' },
-    { id: '9', title: 'Living Room Layout Tips', excerpt: 'Maximize space and flow...', content: '', image: '/images/gallery1.jpg', category: 'guides' },
-    { id: '10', title: 'Office Space That Inspires', excerpt: 'Design for productivity and creativity...', content: '', image: '/images/gallery2.jpg', category: 'insights' },
-    { id: '11', title: 'Retail Design Psychology', excerpt: 'Creating customer experiences...', content: '', image: '/images/gallery3.jpg', category: 'insights' },
-    { id: '12', title: 'Hospitality Design Trends', excerpt: 'What guests really want...', content: '', image: '/images/gallery4.jpg', category: 'insights' },
+    { id: '1', title: 'Finding Beauty in Organic Forms', excerpt: 'How nature shapes modern interior design...', content: '', image: '/images/Design Styles/desert-modern/desert-modern_07-final.webp', category: 'inspiration' },
+    { id: '2', title: 'The Art of Bauhaus Revival', excerpt: 'Clean lines meet contemporary living...', content: '', image: '/images/Design Styles/geometric origami/geo-origami_07-final.webp', category: 'inspiration' },
+    { id: '3', title: 'Japanese Minimalism at Home', excerpt: 'Embracing simplicity and restraint...', content: '', image: '/images/Design Styles/minimal/minimal_06-landscape.webp', category: 'inspiration' },
+    { id: '4', title: 'Color Psychology in Design', excerpt: 'Understanding how colors affect mood...', content: '', image: '/images/Design Styles/eclectic/eclectic_06-landscape.webp', category: 'tips' },
+    { id: '5', title: 'Lighting That Transforms', excerpt: 'The secret to perfect ambiance...', content: '', image: '/images/Design Styles/art deco/art-deco_07-final.webp', category: 'tips' },
+    { id: '6', title: 'Texture and Material Balance', excerpt: 'Creating visual interest through touch...', content: '', image: '/images/Design Styles/rustic/industrial_06-landscape.webp', category: 'tips' },
+    { id: '7', title: 'Kitchen Renovation Guide', excerpt: 'Everything you need to know before starting...', content: '', image: '/images/Kitchens2.webp', category: 'guides' },
+    { id: '8', title: 'Bathroom Design Essentials', excerpt: 'From planning to final touches...', content: '', image: '/images/Bathrooms2.webp', category: 'guides' },
+    { id: '9', title: 'Living Room Layout Tips', excerpt: 'Maximize space and flow...', content: '', image: '/images/FullDesign2.webp', category: 'guides' },
+    { id: '10', title: 'Office Space That Inspires', excerpt: 'Design for productivity and creativity...', content: '', image: '/images/house.webp', category: 'insights' },
+    { id: '11', title: 'Retail Design Psychology', excerpt: 'Creating customer experiences...', content: '', image: '/images/One-Time Consultation-after.webp', category: 'insights' },
+    { id: '12', title: 'Hospitality Design Trends', excerpt: 'What guests really want...', content: '', image: '/images/Design Styles/boho/boho_07-final.webp', category: 'insights' },
   ]
 };
 

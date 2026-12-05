@@ -6,8 +6,26 @@ import { useBlog, Article } from '@/context/BlogContext';
 import { uploadBlogImageToCloud } from '@/app/blog/cloud';
 
 const availableImages = [
-  '/images/gallery1.jpg', '/images/gallery2.jpg', '/images/gallery3.jpg', '/images/gallery4.jpg',
-  '/images/gallery5.jpg', '/images/gallery6.jpg', '/images/gallery7.jpg', '/images/gallery8.jpg',
+  '/images/FullDesign2.webp',
+  '/images/Kitchens2.webp',
+  '/images/Dining2.webp',
+  '/images/Bathrooms2.webp',
+  '/images/Bedrooms2.webp',
+  '/images/One-Time Consultation-after.webp',
+  '/images/home.webp',
+  '/images/house.webp',
+  '/images/FullDesign1.webp',
+  '/images/Design Styles/desert-modern/desert-modern_07-final.webp',
+  '/images/Design Styles/minimal/minimal_06-landscape.webp',
+  '/images/Design Styles/geometric origami/geo-origami_07-final.webp',
+  '/images/Design Styles/boho/boho_07-final.webp',
+  '/images/Design Styles/eclectic/eclectic_06-landscape.webp',
+  '/images/Design Styles/art deco/art-deco_07-final.webp',
+  '/images/Design Styles/rustic/rustic_07-final.webp',
+  '/images/Design Styles/rustic/industrial_06-landscape.webp',
+  '/images/Design Styles/traditional/traditional_05-details.webp',
+  '/images/Design Styles/traditional/traditional_06-landscape.webp',
+  '/images/Design Styles/industrial/industrial_06-landscape.webp',
   '/images/salon.webp', '/images/Kitchens1.webp', '/images/Dining1.webp',
   '/images/OFFICE SPACES.webp', '/images/HOSPITALITY.webp', '/images/RETAIL DESIGN.webp',
 ];
@@ -255,7 +273,7 @@ export default function BlogAdmin() {
   const [imagePickerFor, setImagePickerFor] = useState<{ id: string; current: string; onSelect: (img: string) => void } | null>(null);
   const [editingArticle, setEditingArticle] = useState<string | null>(null);
   const [showNewArticle, setShowNewArticle] = useState(false);
-  const [newArticle, setNewArticle] = useState({ title: '', excerpt: '', content: '', image: '/images/gallery1.jpg' });
+  const [newArticle, setNewArticle] = useState({ title: '', excerpt: '', content: '', image: '/images/salon.webp' });
   const [autoSave, setAutoSave] = useState(false);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set(['hero', 'section-0', 'section-1', 'section-2', 'section-3', 'page-hero', 'page-content', 'articles']));
@@ -303,7 +321,7 @@ export default function BlogAdmin() {
   const addCard = () => {
     if (activeTab === 'main') return;
     const cards = [...(data.pageContents[activeTab]?.cards || [])];
-    cards.push({ title: 'New Card', description: 'Description...', image: '/images/gallery1.jpg' });
+    cards.push({ title: 'New Card', description: 'Description...', image: '/images/salon.webp' });
     updatePageContent(activeTab, { ...data.pageContents[activeTab], cards });
   };
 
@@ -338,7 +356,7 @@ export default function BlogAdmin() {
       category: activeTab as 'inspiration' | 'tips' | 'guides' | 'insights'
     };
     updateArticles([...data.articles, newArt]);
-    setNewArticle({ title: '', excerpt: '', content: '', image: '/images/gallery1.jpg' });
+    setNewArticle({ title: '', excerpt: '', content: '', image: '/images/salon.webp' });
     setShowNewArticle(false);
   };
 
@@ -393,7 +411,7 @@ export default function BlogAdmin() {
   // Image Preview with edit button
   const ImagePreview = ({ src, pickerId, onSelect }: { src: string; pickerId: string; onSelect: (img: string) => void }) => (
     <div className="img-preview-small">
-      <img src={src || '/images/gallery1.jpg'} alt="" />
+      <img src={src || '/images/salon.webp'} alt="" />
       <button className="img-edit-btn" onClick={() => openImagePicker(pickerId, src, onSelect)}>
         <ImageIcon /> Change
       </button>
