@@ -50,11 +50,15 @@ npm run deploy
 
 מעכשיו כל push ל-`main` מעלה גרסה חדשה.
 
-### חיבור הדומיין
+### כתובת האתר
 
-1. להעביר את ה-DNS של `designbychoice.com` ל-Cloudflare (Add a domain, ואז לשנות את ה-nameservers אצל רשם הדומיין).
-2. Worker → **Settings → Domains & Routes → Add → Custom domain** → `designbychoice.com`, ואחר כך גם `www.designbychoice.com`.
-3. לבדוק שהאתר עובד, ורק אז למחוק את השירות ב-Render ואת הפרויקט ב-Supabase.
+כרגע האתר רץ על כתובת חינמית של Cloudflare: `https://design-by-choice.design-by-choice.workers.dev`.
+(הדומיין designbychoice.com שייך למישהו אחר ואינו בשימוש.)
+
+אם בעתיד קונים דומיין:
+1. ב-Cloudflare: **Add a domain**, ואז לשנות את ה-nameservers אצל רשם הדומיין.
+2. Worker → **Settings → Domains & Routes → Add → Custom domain** → הדומיין החדש, ואחר כך גם `www.` שלו.
+3. לעדכן את הכתובת ב-`src/lib/site.ts` ולהריץ `npm run deploy` (חשוב ל-SEO).
 
 ## פיתוח מקומי
 
@@ -79,4 +83,4 @@ npm run preview                    # בדיקה של הבנייה האמיתית
 
 ### מומלץ להוסיף (בלי קוד)
 
-**Cloudflare Access** (חינם עד 50 משתמשים): Zero Trust → Access → Applications. מגינים על `designbychoice.com/admin*`, `/portfolio/admin*`, `/blog/admin*`, `/api/upload` ו-`/api/auth/*` עם קוד שנשלח במייל. ככה יש שכבת אבטחה נוספת לפני הסיסמה.
+**Cloudflare Access** (חינם עד 50 משתמשים): Zero Trust → Access → Applications. מגינים על `<כתובת-האתר>/admin*`, `/portfolio/admin*`, `/blog/admin*`, `/api/upload` ו-`/api/auth/*` עם קוד שנשלח במייל. ככה יש שכבת אבטחה נוספת לפני הסיסמה.

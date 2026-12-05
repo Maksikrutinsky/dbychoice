@@ -7,6 +7,7 @@ import ComingSoon from '@/components/ComingSoon';
 import ContactCTA from '@/components/ContactCTA';
 import Footer from '@/components/Footer';
 import YouTubeModal from '@/components/YouTubeModal';
+import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Design By Choice – Where You\'re Part of the Creative Reality',
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Design By Choice – Where You\'re Part of the Creative Reality',
     description: 'Smart, transparent, and accessible interior design – from anywhere, anytime.',
-    url: 'https://designbychoice.com',
+    url: SITE_URL,
     siteName: 'Design By Choice',
     images: [
       {
@@ -47,7 +48,7 @@ export const metadata: Metadata = {
     },
   },
   alternates: {
-    canonical: 'https://designbychoice.com',
+    canonical: SITE_URL,
   },
 };
 
