@@ -1,0 +1,82 @@
+# העלאה ל-Cloudflare (מעבר מ-Render)
+
+האתר רץ על **Cloudflare Workers**. התמונות והתוכן שעורכים בדף הניהול נשמרים ב-**Workers KV**. הכל בתוכנית החינמית, בלי כרטיס אשראי.
+
+## מה איפה
+
+| מה | איפה |
+|---|---|
+| קוד האתר | Cloudflare Worker בשם `design-by-choice` |
+| תמונות וסרטונים קבועים (`public/`) | Static Assets של ה-Worker (עד 25MB לקובץ) |
+| תמונות שמעלים בדף הניהול | KV (`MEDIA`) תחת `uploads/` |
+| תוכן הפורטפוליו והבלוג (JSON) | KV (`MEDIA`) תחת `content/` |
+| גיבוי של כל שמירה (נשמר 90 יום) | KV (`MEDIA`) תחת `content-history/` |
+
+## הגדרה ראשונה (פעם אחת)
+
+```bash
+npm install
+npx wrangler login                       # מתחבר לחשבון Cloudflare בדפדפן
+
+npx wrangler kv namespace create MEDIA   # רק בחשבון חדש. לעדכן את ה-id ב-wrangler.jsonc
+
+# סודות. לא נשמרים בקוד!
+npx wrangler secret put ADMIN_PASSWORD   # סיסמה חזקה חדשה לדף הניהול
+openssl rand -hex 32                     # מייצר מחרוזת אקראית; להעתיק אותה
+npx wrangler secret put SESSION_SECRET   # להדביק את המחרוזת
+```
+
+### העברת התוכן והתמונות מ-Supabase
+
+```bash
+SUPABASE_URL=https://xxxx.supabase.co SUPABASE_ANON_KEY=xxxx npm run migrate:supabase -- --dry-run   # בדיקה
+SUPABASE_URL=https://xxxx.supabase.co SUPABASE_ANON_KEY=xxxx npm run migrate:supabase               # העברה
+```
+
+הסקריפט מוריד את כל הפרויקטים, הבלוג והתמונות, מעלה אותם ל-KV ומעדכן את הקישורים. עותק גיבוי נשמר בתיקייה `migration/`.
+
+## העלאה לאוויר
+
+```bash
+npm run deploy
+```
+
+### העלאה אוטומטית מ-GitHub (במקום Render)
+
+ב-Cloudflare Dashboard: **Workers & Pages → design-by-choice → Settings → Builds → Connect** ולבחור את הריפו.
+
+- Build command: `npx opennextjs-cloudflare build`
+- Deploy command: `npx opennextjs-cloudflare deploy`
+
+מעכשיו כל push ל-`main` מעלה גרסה חדשה.
+
+### חיבור הדומיין
+
+1. להעביר את ה-DNS של `designbychoice.com` ל-Cloudflare (Add a domain, ואז לשנות את ה-nameservers אצל רשם הדומיין).
+2. Worker → **Settings → Domains & Routes → Add → Custom domain** → `designbychoice.com`, ואחר כך גם `www.designbychoice.com`.
+3. לבדוק שהאתר עובד, ורק אז למחוק את השירות ב-Render ואת הפרויקט ב-Supabase.
+
+## פיתוח מקומי
+
+```bash
+cp .dev.vars.example .dev.vars     # סיסמה מקומית
+npm run dev                        # http://localhost:3000, עם KV מקומי
+npm run preview                    # בדיקה של הבנייה האמיתית בסביבה של Cloudflare
+```
+
+## אבטחה
+
+- **הסיסמה** נשמרת כ-Secret ב-Cloudflare, לא בקוד. ההתחברות נבדקת בשרת.
+- **ההתחברות** נשמרת בעוגייה חתומה (HMAC) מסוג HttpOnly + Secure + SameSite=Strict, שתוקפה 12 שעות.
+- **ניסיונות התחברות** מוגבלים ל-5 בדקה לכל IP.
+- **שמירה והעלאה** דורשות התחברות ובקשה מאותו אתר (הגנת CSRF).
+- **העלאות:** נבדק תוכן הקובץ עצמו (magic bytes), כך שאפשר להעלות רק תמונות אמיתיות, עד 15MB.
+- **בדיקת תוכן:** אי אפשר לשמור תמונות base64 או קישורי `javascript:`.
+- **כותרות אבטחה:** CSP, HSTS, X-Frame-Options ועוד (ב-`next.config.ts`).
+- **דפי הניהול** מסומנים `noindex` וחסומים ב-robots.txt.
+- **החלפת סיסמה:** `npx wrangler secret put ADMIN_PASSWORD`. כדי לנתק את כל המחוברים צריך להחליף גם את `SESSION_SECRET`.
+- **שחזור תוכן:** כל שמירה שומרת את הגרסה הקודמת ב-`content-history/`.
+
+### מומלץ להוסיף (בלי קוד)
+
+**Cloudflare Access** (חינם עד 50 משתמשים): Zero Trust → Access → Applications. מגינים על `designbychoice.com/admin*`, `/portfolio/admin*`, `/blog/admin*`, `/api/upload` ו-`/api/auth/*` עם קוד שנשלח במייל. ככה יש שכבת אבטחה נוספת לפני הסיסמה.

@@ -1,137 +1,89 @@
-# Design By Choice - Next.js Website
+# Design By Choice
 
-Modern, SEO-optimized interior design website built with Next.js 15, TypeScript, and React.
+האתר של Design By Choice, סטודיו לעיצוב פנים.
+בנוי ב-**Next.js 16** ורץ על **Cloudflare Workers**.
 
-## Features
+- אתר חי (זמני, עד חיבור הדומיין): https://design-by-choice.design-by-choice.workers.dev
+- דומיין: https://designbychoice.com
 
-✅ **Next.js 15** with App Router for optimal performance
-✅ **Server-Side Rendering (SSR)** for perfect SEO
-✅ **TypeScript** for type safety
-✅ **CSS Modules** for scoped styling
-✅ **Image Optimization** with Next.js Image component
-✅ **SEO Optimized** with:
-  - Meta tags (Open Graph, Twitter Cards)
-  - Structured Data (Schema.org JSON-LD)
-  - Sitemap.xml
-  - Robots.txt
-  - Manifest.json for PWA support
-✅ **Responsive Design** - mobile-first approach
-✅ **Performance Optimized** with lazy loading and code splitting
-✅ **Accessibility** with ARIA labels and semantic HTML
+## איך זה עובד
 
-## Getting Started
+```
+גולש ──► Cloudflare Worker (האתר)
+              │
+              ├── public/            תמונות וסרטונים קבועים של האתר (בתוך הקוד, ב-git)
+              │
+              └── Workers KV         תוכן שהמנהל עורך (לא ב-git):
+                    ├── content/projects.json   פרויקטים בפורטפוליו
+                    ├── content/blog.json       תוכן הבלוג
+                    ├── content-history/...     גיבוי אוטומטי של כל שמירה (90 יום)
+                    └── uploads/...             תמונות שהועלו בדף הניהול
+```
 
-### Installation
+**חשוב:** כל מה שהמנהל מעדכן (טקסטים, פרויקטים, תמונות) נשמר ישר ב-Cloudflare ומופיע באתר מיד.
+הוא **לא** נכנס ל-git ולא דורש העלאת קוד מחדש. העלאת קוד חדשה לא מוחקת את התוכן.
+
+## דף הניהול
+
+`/admin`: כניסה עם סיסמה, ומשם:
+- **Portfolio**: הוספה ועריכה של פרויקטים ותמונות
+- **From Us to You**: עריכת הבלוג
+
+## מבנה הקוד
+
+```
+src/
+├── app/                      דפים (כל תיקייה = כתובת באתר)
+│   ├── page.tsx              דף הבית
+│   ├── about/  blog/  portfolio/  services/  technology/  virtual-experience/
+│   ├── admin/                דף כניסה ללוח הניהול
+│   ├── portfolio/admin/      עריכת פורטפוליו
+│   ├── blog/admin/           עריכת בלוג
+│   ├── api/                  צד שרת (מאובטח)
+│   │   ├── auth/             התחברות / התנתקות / בדיקת חיבור
+│   │   ├── content/[key]/    קריאה ושמירה של תוכן (שמירה רק למנהל)
+│   │   └── upload/           העלאת תמונות (רק למנהל)
+│   └── media/[...path]/      הגשת תמונות שהועלו מ-KV
+├── components/               רכיבי עיצוב לפי אזור (about, blog, services...)
+├── context/BlogContext.tsx   נתוני הבלוג וברירות המחדל שלו
+└── lib/
+    ├── api.ts                פונקציות שהדפדפן משתמש בהן מול ה-API
+    └── server/               קוד שרת בלבד: אימות, אחסון, בדיקות תקינות
+
+public/                       תמונות, סרטונים ופונטים קבועים
+scripts/                      סקריפטים חד-פעמיים (העברה מ-Supabase)
+docs/                         תיעוד: DEPLOY.md (העלאה ל-Cloudflare), SEO.md
+wrangler.jsonc                הגדרות Cloudflare (KV, הגבלת ניסיונות התחברות)
+open-next.config.ts           הגדרות המתאם בין Next.js ל-Cloudflare
+```
+
+## פיתוח מקומי
 
 ```bash
-cd design-by-choice-nextjs
 npm install
+cp .dev.vars.example .dev.vars    # סיסמת מנהל מקומית
+npm run dev                       # http://localhost:3000
 ```
 
-### Development
+| פקודה | מה היא עושה |
+|---|---|
+| `npm run dev` | שרת פיתוח מקומי (עם KV מקומי) |
+| `npm run preview` | בנייה אמיתית והרצה בסביבת Cloudflare במחשב |
+| `npm run deploy` | בנייה והעלאה לאוויר |
+| `npm run typecheck` | בדיקת TypeScript |
+| `npm run cf-typegen` | עדכון טיפוסים אחרי שינוי ב-`wrangler.jsonc` |
 
-Run the development server:
+## העלאה לאוויר
 
 ```bash
-npm run dev
+npm run deploy
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+הוראות מלאות (חשבון, סיסמאות, דומיין, העלאה אוטומטית מ-GitHub): [docs/DEPLOY.md](docs/DEPLOY.md)
 
-### Build for Production
+## אבטחה בקצרה
 
-```bash
-npm run build
-npm start
-```
-
-## Project Structure
-
-```
-design-by-choice-nextjs/
-├── src/
-│   ├── app/
-│   │   ├── layout.tsx      # Root layout with fonts and metadata
-│   │   ├── page.tsx        # Home page
-│   │   ├── globals.css     # Global styles
-│   │   ├── sitemap.ts      # Dynamic sitemap
-│   │   └── robots.ts       # Robots.txt configuration
-│   └── components/
-│       ├── Header.tsx
-│       ├── Hero.tsx
-│       ├── RevolutionaryDesign.tsx
-│       ├── VisionSection.tsx
-│       ├── LightingShowcase.tsx
-│       ├── UltraRealistic.tsx
-│       ├── Footer.tsx
-│       └── YouTubeModal.tsx
-├── public/
-│   ├── images/            # Image assets
-│   ├── video/            # Video assets
-│   └── manifest.json     # PWA manifest
-└── next.config.ts        # Next.js configuration
-```
-
-## SEO Features
-
-### Metadata
-- Title and description optimized for search engines
-- Open Graph tags for social media sharing
-- Twitter Card tags
-- Canonical URLs
-- Keywords and author information
-
-### Structured Data
-- Organization schema
-- Service schema
-- Contact point information
-
-### Performance
-- Image optimization with Next.js Image
-- Lazy loading
-- Code splitting
-- Automatic font optimization
-- Compression enabled
-
-## Deployment
-
-### Vercel (Recommended)
-1. Push your code to GitHub
-2. Import project in Vercel
-3. Deploy automatically
-
-### Other Platforms
-Build the production version:
-```bash
-npm run build
-```
-
-The output will be in `.next/` directory. You can deploy it to any Node.js hosting platform.
-
-## Environment Variables
-
-Create a `.env.local` file for environment-specific configuration:
-
-```env
-NEXT_PUBLIC_SITE_URL=https://yourdomain.com
-NEXT_PUBLIC_GA_ID=your-google-analytics-id
-```
-
-## Performance Tips
-
-1. **Images**: All images are automatically optimized by Next.js
-2. **Fonts**: Google Fonts are automatically optimized
-3. **Analytics**: Add Google Analytics in `layout.tsx`
-4. **Caching**: Configure caching in `next.config.ts`
-
-## Browser Support
-
-- Chrome (latest)
-- Firefox (latest)
-- Safari (latest)
-- Edge (latest)
-- Mobile browsers
-
-## License
-
-© 2025 Design By Choice. All rights reserved.
+- סיסמת המנהל וסוד החתימה הם Secrets ב-Cloudflare ואף פעם לא בקוד (הריפו ציבורי!)
+- `.dev.vars` ו-`.env*` לא עולים ל-git
+- כל שמירה והעלאה נבדקת בשרת: התחברות, אותו אתר, סוג קובץ אמיתי
+- פרטים: [docs/DEPLOY.md#אבטחה](docs/DEPLOY.md)
