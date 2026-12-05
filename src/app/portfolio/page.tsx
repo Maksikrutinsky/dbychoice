@@ -435,7 +435,17 @@ export default function PortfolioPage() {
               <span className="pf-divider-line" />
             </div>
             <p className="pf-subtitle">A curated collection of spaces we have brought to life — each one a unique story.</p>
-            <img src="/images/about-video1.gif" alt="Design showcase" className="pf-hero-gif" />
+            <video
+              className="pf-hero-gif"
+              src="/videos/portfolio-hero.mp4"
+              poster="/images/portfolio-hero-poster.jpg"
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="metadata"
+              aria-label="Design showcase"
+            />
           </div>
         </section>
 
