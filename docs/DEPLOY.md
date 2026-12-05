@@ -41,14 +41,16 @@ SUPABASE_URL=https://xxxx.supabase.co SUPABASE_ANON_KEY=xxxx npm run migrate:sup
 npm run deploy
 ```
 
-### העלאה אוטומטית מ-GitHub (במקום Render)
+### העלאה אוטומטית מ-GitHub
 
-ב-Cloudflare Dashboard: **Workers & Pages → design-by-choice → Settings → Builds → Connect** ולבחור את הריפו.
+כל push ל-`main` מעלה את האתר לבד, דרך GitHub Actions (`.github/workflows/deploy.yml`).
+אפשר לראות כל העלאה בלשונית **Actions** בריפו, ולהריץ ידנית עם **Run workflow**.
 
-- Build command: `npx opennextjs-cloudflare build`
-- Deploy command: `npx opennextjs-cloudflare deploy`
+ההגדרות בריפו (Settings → Secrets and variables → Actions):
+- סוד `CLOUDFLARE_API_TOKEN`: טוקן מ-Cloudflare (My Profile → API Tokens → Create Token → תבנית **Edit Cloudflare Workers**)
+- משתנה `CLOUDFLARE_ACCOUNT_ID`: מזהה החשבון ב-Cloudflare
 
-מעכשיו כל push ל-`main` מעלה גרסה חדשה.
+אם ההעלאה נכשלת (למשל שגיאת TypeScript), האתר החי נשאר בגרסה הקודמת ולא נפגע.
 
 ### כתובת האתר
 
