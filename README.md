@@ -3,8 +3,8 @@
 האתר של Design By Choice, סטודיו לעיצוב פנים.
 בנוי ב-**Next.js 16** ורץ על **Cloudflare Workers**.
 
-- אתר חי (זמני, עד חיבור הדומיין): https://design-by-choice.design-by-choice.workers.dev
-- דומיין: https://designbychoice.com
+- אתר חי: https://design-by-choice.design-by-choice.workers.dev
+- אין דומיין משלו כרגע. הכתובת מוגדרת במקום אחד: `src/lib/site.ts`
 
 ## איך זה עובד
 

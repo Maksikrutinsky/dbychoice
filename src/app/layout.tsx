@@ -6,6 +6,7 @@ import Script from 'next/script';
 import ClientParallaxProvider from '@/components/ClientParallaxProvider';
 import ScrollToTop from '@/components/ScrollToTop';
 import HashScrollHandler from '@/components/HashScrollHandler';
+import { SITE_URL } from '@/lib/site';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -21,7 +22,7 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://designbychoice.com'),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: 'Design By Choice – Interior Design Innovation',
     template: '%s | Design By Choice',
@@ -48,8 +49,8 @@ const jsonLd = {
   '@type': 'Organization',
   name: 'Design By Choice',
   description: 'Smart, transparent, and accessible interior design – from anywhere, anytime.',
-  url: 'https://designbychoice.com',
-  logo: 'https://designbychoice.com/images/DESIGNBYCHOICE.png',
+  url: SITE_URL,
+  logo: `${SITE_URL}/images/DESIGNBYCHOICE.png`,
   contactPoint: {
     '@type': 'ContactPoint',
     contactType: 'Customer Service',
