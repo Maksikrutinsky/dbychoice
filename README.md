@@ -75,9 +75,9 @@ npm run dev                       # http://localhost:3000
 
 ## העלאה לאוויר
 
-```bash
-npm run deploy
-```
+**אוטומטי:** כל push ל-`main` עולה לאתר לבד (GitHub Actions, לשונית Actions בריפו).
+
+**ידני:** `npm run deploy`
 
 הוראות מלאות (חשבון, סיסמאות, דומיין, העלאה אוטומטית מ-GitHub): [docs/DEPLOY.md](docs/DEPLOY.md)
 
