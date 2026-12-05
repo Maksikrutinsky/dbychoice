@@ -12,9 +12,9 @@ const VirtualExperienceHero = () => {
   ];
 
   const videos = [
-    '/images/video1.1.mp4',
-    '/images/video1.2.mp4',
-    '/images/video1.3.mp4',
+    '/videos/video1.1.mp4',
+    '/videos/video1.2.mp4',
+    '/videos/video1.3.mp4',
   ];
 
   useEffect(() => {

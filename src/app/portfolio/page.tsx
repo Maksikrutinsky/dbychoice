@@ -70,7 +70,12 @@ Sold prior to public listing at a price exceeding acquisition cost plus full ren
     year: '2024',
     client: 'Real Estate Developer / Investor',
     style: 'Modern Contemporary',
-    images: [],
+    images: [
+      '/images/FullDesign2.webp',
+      '/images/Kitchens2.webp',
+      '/images/Bedrooms2.webp',
+      '/images/Bathrooms2.webp',
+    ],
     createdAt: 1700000007,
   },
   {
@@ -107,7 +112,10 @@ Structural modifications including wall removal and beam installation · New bed
     year: '2024',
     client: 'Real Estate Investor',
     style: 'Modern / Airbnb-Ready',
-    images: [],
+    images: [
+      '/images/Dining2.webp',
+      '/images/house.webp',
+    ],
     createdAt: 1700000006,
   },
   {
@@ -138,7 +146,10 @@ A home that feels twice its actual size — bright, open, and fully functional. 
     year: '2024',
     client: 'Private Client',
     style: 'Modern / Light-Filled',
-    images: [],
+    images: [
+      '/images/Kitchens2.webp',
+      '/images/FullDesign2.webp',
+    ],
     createdAt: 1700000005,
   },
   {
@@ -169,7 +180,10 @@ A home that feels new, personal, and ready for everything that comes next. Light
     year: '2024',
     client: 'Private Client',
     style: 'Modern Warm',
-    images: [],
+    images: [
+      '/images/house.webp',
+      '/images/Dining2.webp',
+    ],
     createdAt: 1700000004,
   },
   {
@@ -201,7 +215,10 @@ Full structural replanning · New room divisions and openings · Classical inter
     year: '2023',
     client: 'Private Family',
     style: 'Classical',
-    images: [],
+    images: [
+      '/images/Design Styles/traditional/traditional_05-details.webp',
+      '/images/Design Styles/traditional/traditional_06-landscape.webp',
+    ],
     createdAt: 1700000003,
   },
   {
@@ -233,7 +250,10 @@ DESIGN DETAILS
     year: '2023',
     client: 'Private Client',
     style: 'Modern Warm — Light & Black Accents',
-    images: [],
+    images: [
+      '/images/home.webp',
+      '/images/Design Styles/minimal/minimal_06-landscape.webp',
+    ],
     createdAt: 1700000002,
   },
   {
@@ -263,7 +283,10 @@ A home that feels intentional from the entry to the last room. Welcoming for gue
     year: '2024',
     client: 'Private Client',
     style: 'Contemporary Residential',
-    images: [],
+    images: [
+      '/images/One-Time Consultation-after.webp',
+      '/images/FullDesign2.webp',
+    ],
     createdAt: 1700000001,
   },
   {
@@ -302,7 +325,10 @@ An apartment that feels like it has always been there — lived-in, elegant, and
     year: '2023',
     client: 'Private Client',
     style: 'European Classic',
-    images: [],
+    images: [
+      '/images/Bedrooms2.webp',
+      '/images/Design Styles/art deco/art-deco_07-final.webp',
+    ],
     createdAt: 1700000000,
   },
 ];
@@ -339,11 +365,10 @@ export async function loadLocalProjects(): Promise<Project[]> {
 export async function syncWithCloud(): Promise<Project[] | null> {
   try {
     const cloud = await cloudLoad();
-    if (cloud !== null && cloud.length > 0) {
-      await dbSave(STORAGE_KEY, cloud).catch(() => {});
-      return cloud;
-    }
-    return null;
+    // Nothing saved by the admin yet: show the built-in defaults (not a stale browser cache).
+    const projects = cloud !== null && cloud.length > 0 ? cloud : DEFAULT_PROJECTS;
+    await dbSave(STORAGE_KEY, projects).catch(() => {});
+    return projects;
   } catch {
     return null;
   }
