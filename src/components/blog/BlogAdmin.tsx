@@ -48,26 +48,23 @@ function ImagePickerModal({
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const [uploadError, setUploadError] = useState('');
+
+  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async (ev) => {
-      const base64 = ev.target?.result as string;
-      setUploading(true);
-      try {
-        const url = await uploadBlogImageToCloud(base64);
-        onSelect(url);
-        onClose();
-      } catch {
-        // fallback: use base64 locally
-        onSelect(base64);
-        onClose();
-      } finally {
-        setUploading(false);
-      }
-    };
-    reader.readAsDataURL(file);
+    setUploading(true);
+    setUploadError('');
+    try {
+      const url = await uploadBlogImageToCloud(file);
+      onSelect(url);
+      onClose();
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'Upload failed');
+    } finally {
+      setUploading(false);
+    }
   };
 
   const handleApplyUrl = () => {
@@ -100,7 +97,8 @@ function ImagePickerModal({
           <div className="upload-zone" onClick={() => !uploading && fileRef.current?.click()}>
             {uploading ? 'Uploading…' : 'Click to upload'}
           </div>
-          <input ref={fileRef} type="file" accept="image/*" onChange={handleUpload} hidden />
+          {uploadError && <div style={{ color: '#c0392b', fontSize: 13, marginTop: 6 }}>{uploadError}</div>}
+          <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" onChange={handleUpload} hidden />
 
           <label>Or Select from Gallery</label>
           <div className="gallery-grid">
@@ -265,26 +263,26 @@ export default function BlogAdmin() {
 
   useEffect(() => {
     if (autoSave && hasUnsavedChanges) {
-      const timer = setTimeout(() => {
-        saveAll();
-        setSaveMessage('Saved!');
-        setTimeout(() => setSaveMessage(''), 2000);
+      const timer = setTimeout(async () => {
+        const err = await saveAll();
+        setSaveMessage(err ? `Save failed: ${err}` : 'Saved!');
+        setTimeout(() => setSaveMessage(''), err ? 5000 : 2000);
       }, 2000);
       return () => clearTimeout(timer);
     }
   }, [autoSave, hasUnsavedChanges, data, saveAll]);
 
-  const handleSave = () => {
-    saveAll();
-    setSaveMessage('Saved!');
-    setTimeout(() => setSaveMessage(''), 2000);
+  const handleSave = async () => {
+    const err = await saveAll();
+    setSaveMessage(err ? `Save failed: ${err}` : 'Saved!');
+    setTimeout(() => setSaveMessage(''), err ? 5000 : 2000);
   };
 
-  const handleReset = () => {
-    resetToDefault();
+  const handleReset = async () => {
+    const err = await resetToDefault();
     setShowResetConfirm(false);
-    setSaveMessage('Reset complete');
-    setTimeout(() => setSaveMessage(''), 2000);
+    setSaveMessage(err ? `Reset failed: ${err}` : 'Reset complete');
+    setTimeout(() => setSaveMessage(''), err ? 5000 : 2000);
   };
 
   const toggleExpand = (id: string) => {

@@ -1,7 +1,7 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { blogCloudLoad, blogCloudSave } from '@/app/blog/cloud';
+import React, { createContext, useContext, useState, ReactNode } from 'react';
+import { blogCloudSave } from '@/app/blog/cloud';
 
 export interface HeroSettings {
   image: string;
@@ -65,8 +65,8 @@ interface BlogContextType {
   updatePageHero: (page: string, hero: PageHeroSettings) => void;
   updatePageContent: (page: string, content: PageContentSettings) => void;
   updateArticles: (articles: Article[]) => void;
-  saveAll: () => void;
-  resetToDefault: () => void;
+  saveAll: () => Promise<string | null>;
+  resetToDefault: () => Promise<string | null>;
   hasUnsavedChanges: boolean;
 }
 
@@ -214,24 +214,17 @@ const defaultData: BlogData = {
 
 const BlogContext = createContext<BlogContextType | undefined>(undefined);
 
-export const BlogProvider = ({ children }: { children: ReactNode }) => {
-  const [data, setData] = useState<BlogData>(defaultData);
+/**
+ * `initialData` is read from KV on the server (src/app/blog/layout.tsx), so blog pages
+ * render with real content in the HTML (good for SEO, no blank flash).
+ */
+export const BlogProvider = ({ children, initialData }: { children: ReactNode; initialData?: unknown }) => {
+  const [data, setData] = useState<BlogData>(() =>
+    initialData && typeof initialData === 'object'
+      ? { ...defaultData, ...(initialData as Partial<BlogData>) }
+      : defaultData,
+  );
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
-  const [isLoaded, setIsLoaded] = useState(false);
-
-  // Load data from Supabase on mount
-  useEffect(() => {
-    blogCloudLoad().then((cloud) => {
-      if (cloud) {
-        try {
-          setData({ ...defaultData, ...(cloud as Partial<BlogData>) });
-        } catch {
-          // use default
-        }
-      }
-      setIsLoaded(true);
-    });
-  }, []);
 
   const updateMainHero = (hero: HeroSettings) => {
     setData(prev => ({ ...prev, mainHero: hero }));
@@ -267,20 +260,20 @@ export const BlogProvider = ({ children }: { children: ReactNode }) => {
     setHasUnsavedChanges(true);
   };
 
-  const saveAll = () => {
-    blogCloudSave(data);
-    setHasUnsavedChanges(false);
+  const saveAll = async () => {
+    const err = await blogCloudSave(data);
+    if (!err) setHasUnsavedChanges(false);
+    return err;
   };
 
-  const resetToDefault = () => {
-    setData(defaultData);
-    blogCloudSave(defaultData);
-    setHasUnsavedChanges(false);
+  const resetToDefault = async () => {
+    const err = await blogCloudSave(defaultData);
+    if (!err) {
+      setData(defaultData);
+      setHasUnsavedChanges(false);
+    }
+    return err;
   };
-
-  if (!isLoaded) {
-    return null;
-  }
 
   return (
     <BlogContext.Provider value={{

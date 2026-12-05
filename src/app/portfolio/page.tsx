@@ -334,18 +334,14 @@ export async function loadLocalProjects(): Promise<Project[]> {
   }
 }
 
-// Background: sync with Supabase, returns updated list if different
-export async function syncWithCloud(localProjects: Project[]): Promise<Project[] | null> {
+// Background: fetch the published projects; returns them if the server has any.
+// Read-only: visitors never write. Only the authenticated admin can save.
+export async function syncWithCloud(): Promise<Project[] | null> {
   try {
     const cloud = await cloudLoad();
     if (cloud !== null && cloud.length > 0) {
-      // Cloud has data — use it and update local cache
       await dbSave(STORAGE_KEY, cloud).catch(() => {});
       return cloud;
-    }
-    // Cloud empty — migrate local to cloud
-    if (localProjects.length > 0) {
-      cloudSave(localProjects).catch(() => {});
     }
     return null;
   } catch {
@@ -355,20 +351,15 @@ export async function syncWithCloud(localProjects: Project[]): Promise<Project[]
 
 export async function loadProjects(): Promise<Project[]> {
   const local = await loadLocalProjects();
-  const cloud = await syncWithCloud(local);
+  const cloud = await syncWithCloud();
   return cloud ?? local;
 }
 
 export async function saveProjects(projects: Project[]): Promise<string | null> {
-  // Try Supabase first, fall back to IndexedDB
-  const cloudErr = await cloudSave(projects);
-  if (!cloudErr) return null;
-  try {
-    await dbSave(STORAGE_KEY, projects);
-    return null;
-  } catch {
-    return 'Failed to save. Please try again.';
-  }
+  const err = await cloudSave(projects);
+  if (err) return err;
+  await dbSave(STORAGE_KEY, projects).catch(() => {});
+  return null;
 }
 
 function renderFullContent(text: string) {
@@ -397,7 +388,7 @@ export default function PortfolioPage() {
     // Show local data immediately, then sync with cloud
     loadLocalProjects().then((local) => {
       setProjects(local);
-      syncWithCloud(local).then((cloud) => {
+      syncWithCloud().then((cloud) => {
         if (cloud) setProjects(cloud);
       });
     });

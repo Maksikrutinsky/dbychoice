@@ -1,55 +1,20 @@
-import { supabase } from '@/lib/supabase';
+import { loadContent, saveContent, uploadImage } from '@/lib/api';
 import type { Project } from './page';
 
-const TABLE = 'portfolio_data';
-const BUCKET = 'portfolio';
-const KEY = 'projects';
-
 export async function cloudLoad(): Promise<Project[] | null> {
-  try {
-    const { data, error } = await supabase
-      .from(TABLE)
-      .select('value')
-      .eq('key', KEY)
-      .maybeSingle();
-    if (error || !data) return null;
-    return data.value as Project[];
-  } catch {
-    return null;
-  }
+  return loadContent<Project[]>('projects');
 }
 
 export async function cloudSave(projects: Project[]): Promise<string | null> {
-  try {
-    const { error } = await supabase
-      .from(TABLE)
-      .upsert({ key: KEY, value: projects, updated_at: new Date().toISOString() });
-    if (error) return error.message;
-    return null;
-  } catch (e: unknown) {
-    return e instanceof Error ? e.message : 'Unknown error';
-  }
+  return saveContent('projects', projects);
 }
 
-// Upload a single base64 image to Supabase Storage, returns public URL
+/** Uploads a single image (data: URL from the admin compressor) to KV; returns its URL. */
 export async function uploadImageToCloud(base64: string, projectId: string): Promise<string> {
-  const res = await fetch(base64);
-  const blob = await res.blob();
-  const fileName = `${projectId}/${Date.now()}-${Math.random().toString(36).slice(2)}.jpg`;
-
-  const { data, error } = await supabase.storage
-    .from(BUCKET)
-    .upload(fileName, blob, { contentType: 'image/jpeg', upsert: false });
-
-  if (error) throw new Error(error.message);
-
-  const { data: { publicUrl } } = supabase.storage
-    .from(BUCKET)
-    .getPublicUrl(data.path);
-
-  return publicUrl;
+  return uploadImage(base64, `portfolio-${projectId}`);
 }
 
+/** True when the image is already stored (not a local data: URL waiting for upload). */
 export function isCloudUrl(src: string): boolean {
-  return src.startsWith('http');
+  return !src.startsWith('data:');
 }
