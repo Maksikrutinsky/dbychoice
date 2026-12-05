@@ -2,10 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { checkSession, login, logout } from '@/lib/api';
 import './admin.css';
-
-const ADMIN_PASSWORD = 'DBC@2024';
-const AUTH_KEY = 'dbc_admin_auth';
 
 export default function AdminPage() {
   const [isAuth, setIsAuth] = useState(false);
@@ -13,26 +11,32 @@ export default function AdminPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [showPass, setShowPass] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    setIsAuth(localStorage.getItem(AUTH_KEY) === 'true');
-    setLoading(false);
+    checkSession().then((ok) => {
+      setIsAuth(ok);
+      setLoading(false);
+    });
   }, []);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password === ADMIN_PASSWORD) {
-      localStorage.setItem(AUTH_KEY, 'true');
+    if (submitting) return;
+    setSubmitting(true);
+    const err = await login(password);
+    setSubmitting(false);
+    if (!err) {
       setIsAuth(true);
       setError('');
     } else {
-      setError('Incorrect password. Please try again.');
+      setError(err);
       setPassword('');
     }
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem(AUTH_KEY);
+  const handleLogout = async () => {
+    await logout();
     setIsAuth(false);
   };
 
@@ -92,8 +96,8 @@ export default function AdminPage() {
 
             {error && <div className="login-error">{error}</div>}
 
-            <button type="submit" className="login-submit-btn">
-              Sign In
+            <button type="submit" className="login-submit-btn" disabled={submitting}>
+              {submitting ? 'Signing in…' : 'Sign In'}
             </button>
           </form>
 

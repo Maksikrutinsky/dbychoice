@@ -3,11 +3,10 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Project, loadProjects, saveProjects, STORAGE_KEY } from '../page';
+import { Project, loadProjects, saveProjects } from '../page';
 import { uploadImageToCloud, isCloudUrl } from '../cloud';
+import { checkSession } from '@/lib/api';
 import './admin.css';
-
-const AUTH_KEY = 'dbc_admin_auth';
 
 const CATEGORIES = ['Residential', 'Commercial', 'Hospitality', 'Consulting', 'Other'];
 const MAX_IMAGES = 50;
@@ -39,12 +38,14 @@ export default function AdminPage() {
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    if (localStorage.getItem(AUTH_KEY) !== 'true') {
-      router.replace('/admin');
-      return;
-    }
-    setAuthReady(true);
-    loadProjects().then(setProjects);
+    checkSession().then((ok) => {
+      if (!ok) {
+        router.replace('/admin');
+        return;
+      }
+      setAuthReady(true);
+      loadProjects().then(setProjects);
+    });
   }, [router]);
 
   const showToast = (msg: string) => {
@@ -80,7 +81,7 @@ export default function AdminPage() {
 
     showToast('Uploading images…');
 
-    // Upload any base64 images to Supabase Storage
+    // Upload any new (data: URL) images to KV
     const projectId = isNew ? Date.now().toString() : (selectedId ?? Date.now().toString());
     let uploadedImages: string[];
     try {
@@ -89,8 +90,8 @@ export default function AdminPage() {
           isCloudUrl(img) ? Promise.resolve(img) : uploadImageToCloud(img, projectId)
         )
       );
-    } catch {
-      showToast('Image upload failed — check Supabase connection');
+    } catch (e) {
+      showToast(`Image upload failed: ${e instanceof Error ? e.message : 'unknown error'}`);
       return;
     }
 
@@ -127,8 +128,13 @@ export default function AdminPage() {
 
   const handleDelete = async () => {
     const updated = projects.filter((p) => p.id !== selectedId);
+    const err = await saveProjects(updated);
+    if (err) {
+      setConfirmDelete(false);
+      showToast(err);
+      return;
+    }
     setProjects(updated);
-    await saveProjects(updated);
     setSelectedId(null);
     setForm(emptyForm());
     setIsNew(false);
